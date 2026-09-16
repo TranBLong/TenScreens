@@ -14,6 +14,7 @@ import {
   SearchScreen,
   EmptyEventScreen,
   SeeAllEventsScreen,
+  ProfileScreen, // 1. Import thêm ProfileScreen từ link.js
 } from "./screens/link";
 
 export default function MainApp() {
@@ -22,7 +23,7 @@ export default function MainApp() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
 
-  // State lưu nguồn mở EventDetails ('home' hoặc 'map')
+  // State lưu nguồn mở EventDetails ('home', 'map', 'seeAllEvents', 'profile')
   const [eventSource, setEventSource] = useState("home");
 
   if (currentScreen === "splash") {
@@ -83,7 +84,7 @@ export default function MainApp() {
     return (
       <EventDetailsScreen
         navigation={{
-          // Quay lại đúng màn hình trước đó (home hoặc map)
+          // Quay lại đúng màn hình trước đó
           goBack: () => setCurrentScreen(eventSource),
         }}
         route={{
@@ -102,7 +103,7 @@ export default function MainApp() {
           navigate: (screen, params) => {
             if (screen === "EventDetails") {
               setSelectedEvent(params?.eventData || null);
-              setEventSource("map"); // Lưu vết đến từ map
+              setEventSource("map");
               setCurrentScreen("eventDetails");
             }
           },
@@ -110,18 +111,19 @@ export default function MainApp() {
       />
     );
   }
+
   // Màn hình Search
   if (currentScreen === "search") {
     return (
       <SearchScreen
         navigation={{
-          goBack: () => setCurrentScreen("home")
+          goBack: () => setCurrentScreen("home"),
         }}
       />
     );
   }
 
-  // THÊM MỚI: Màn hình Empty Events
+  // Màn hình Empty Events
   if (currentScreen === "emptyEvent") {
     return (
       <EmptyEventScreen
@@ -131,9 +133,9 @@ export default function MainApp() {
             if (screen === "home") {
               setCurrentScreen("home");
             } else if (screen === "SeeAllEvents") {
-              setCurrentScreen("seeAllEvents"); // Chuyển sang màn See All Events
+              setCurrentScreen("seeAllEvents");
             }
-          }
+          },
         }}
       />
     );
@@ -152,18 +154,26 @@ export default function MainApp() {
               setEventSource("seeAllEvents");
               setCurrentScreen("eventDetails");
             }
-          }
+          },
         }}
       />
     );
   }
 
-  // Màn hình Filter (Bottom Sheet)
-  if (currentScreen === "Filter") {
+  // THÊM MỚI: Màn hình Profile
+  if (currentScreen === "profile") {
     return (
-      <FilterModal
+      <ProfileScreen
+        isMyProfile={true}
         navigation={{
-          goBack: () => setCurrentScreen("home")
+          goBack: () => setCurrentScreen("home"),
+          navigate: (screen, params) => {
+            if (screen === "EventDetails") {
+              setSelectedEvent(params?.eventData || null);
+              setEventSource("profile");
+              setCurrentScreen("eventDetails");
+            }
+          },
         }}
       />
     );
@@ -179,9 +189,10 @@ export default function MainApp() {
           navigation={{
             navigate: (screen) => {
               setIsMenuOpen(false);
-              // Xử lý chuyển màn hình từ Menu Drawer
               if (screen === "map" || screen === "MapViewScreen") {
                 setCurrentScreen("map");
+              } else if (screen === "Profile" || screen === "profile" || screen === "MyProfile") {
+                setCurrentScreen("profile");
               } else if (screen === "signin" || screen === "SignOut") {
                 setCurrentScreen("signin");
               }
@@ -199,7 +210,7 @@ export default function MainApp() {
               setIsMenuOpen(true);
             } else if (screen === "EventDetails") {
               setSelectedEvent(params?.eventData || null);
-              setEventSource("home"); // Lưu vết đến từ home
+              setEventSource("home");
               setCurrentScreen("eventDetails");
             } else if (screen === "MapViewScreen" || screen === "map") {
               setCurrentScreen("map");
@@ -207,6 +218,9 @@ export default function MainApp() {
               setCurrentScreen("search");
             } else if (screen === "EmptyEventScreen") {
               setCurrentScreen("emptyEvent");
+            } else if (screen === "Profile" || screen === "profile") {
+              // THÊM MỚI: Bắt sự kiện chuyển sang Profile từ Bottom Tab
+              setCurrentScreen("profile");
             }
           },
         }}

@@ -280,7 +280,10 @@ const HomeScreen = ({ navigation }) => {
         </TouchableOpacity>
 
         {/* Tab Profile */}
-        <TouchableOpacity style={styles.tabItem}>
+        <TouchableOpacity 
+          style={styles.tabItem}
+          onPress={() => navigation.navigate('Profile')}
+        >
           <Ionicons name="person-outline" size={22} color="#2B2849" style={{ opacity: 0.4 }} />
           <Text style={styles.tabLabel}>Profile</Text>
         </TouchableOpacity>

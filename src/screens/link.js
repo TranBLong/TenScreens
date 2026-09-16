@@ -13,5 +13,6 @@ import SearchScreen from './MainScreen/Search/SearchScreen';
 import EmptyEventScreen from './MainScreen/Events/EmptyEventScreen';
 import SeeAllEventsScreen from './MainScreen/Events/SeeAllEventsScreen';
 import FilterScreen from './MainScreen/Filter/FilterScreen';
+import ProfileScreen from "./Menu/Profile/ProfileScreen";
 
-export { SplashScreen, OnboardingScreen, HomeScreens, SignInScreen, SignUpScreen, VerificationScreen, ResetPasswordScreen, MenuScreen, PushDrawerLayout, EventDetailsScreen, MapViewScreen, SearchScreen, EmptyEventScreen, SeeAllEventsScreen, FilterScreen };
+export { SplashScreen, OnboardingScreen, HomeScreens, SignInScreen, SignUpScreen, VerificationScreen, ResetPasswordScreen, MenuScreen, PushDrawerLayout, EventDetailsScreen, MapViewScreen, SearchScreen, EmptyEventScreen, SeeAllEventsScreen, FilterScreen, ProfileScreen };
