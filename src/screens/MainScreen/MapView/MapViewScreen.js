@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
     View,
     Text,
@@ -10,6 +10,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import MapView, { Marker, Polyline } from 'react-native-maps';
+import * as Location from 'expo-location';
 import styles from './MapViewStyles';
 
 // Danh mục lọc - đồng bộ với HomeScreens (Sports / Music / Food / Art)
@@ -22,15 +24,53 @@ const CATEGORIES = [
 
 // Vị trí các marker trên bản đồ, mỗi marker gắn với 1 category ở trên
 const MAP_MARKERS = [
-    { id: '1', categoryId: '3', icon: 'restaurant-outline', bg: '#29D697', top: '26%', left: '58%' },
-    { id: '2', categoryId: '2', icon: 'musical-notes-outline', bg: '#5669FF', top: '36%', left: '25%' },
-    { id: '3', categoryId: '4', icon: 'color-palette-outline', bg: '#00D2FF', top: '42%', left: '68%' },
-    { id: '4', categoryId: '1', icon: 'basketball-outline', bg: '#F0635A', top: '54%', left: '33%' },
+    { id: '1', categoryId: '3', icon: 'restaurant-outline', bg: '#29D697', latitude: 37.7912, longitude: -122.4065 },
+    { id: '2', categoryId: '2', icon: 'musical-notes-outline', bg: '#5669FF', latitude: 37.7878, longitude: -122.4118 },
+    { id: '3', categoryId: '4', icon: 'color-palette-outline', bg: '#00D2FF', latitude: 37.7891, longitude: -122.4018 },
+    { id: '4', categoryId: '1', icon: 'basketball-outline', bg: '#F0635A', latitude: 37.7839, longitude: -122.4094 },
+];
+
+const INITIAL_REGION = {
+    latitude: 37.7878,
+    longitude: -122.4072,
+    latitudeDelta: 0.018,
+    longitudeDelta: 0.018,
+};
+
+const ROUTE_COORDINATES = [
+    { latitude: 37.7818, longitude: -122.4142 },
+    { latitude: 37.7840, longitude: -122.4126 },
+    { latitude: 37.7848, longitude: -122.4095 },
+    { latitude: 37.7878, longitude: -122.4078 },
+    { latitude: 37.7894, longitude: -122.4052 },
+    { latitude: 37.7912, longitude: -122.4065 },
 ];
 
 const MapViewScreen = ({ navigation }) => {
     const [activeCategory, setActiveCategory] = useState('1');
     const [searchText, setSearchText] = useState('');
+    const [userLocation, setUserLocation] = useState(null);
+    const mapRef = useRef(null);
+
+    const moveToLocation = async (location, zoom = 0.012) => {
+        mapRef.current?.animateToRegion({
+            latitude: location.coords.latitude,
+            longitude: location.coords.longitude,
+            latitudeDelta: zoom,
+            longitudeDelta: zoom,
+        }, 500);
+    };
+
+    const handleMyLocation = async () => {
+        const { status } = await Location.requestForegroundPermissionsAsync();
+        if (status !== 'granted') return;
+
+        const location = await Location.getCurrentPositionAsync({
+            accuracy: Location.Accuracy.Balanced,
+        });
+        setUserLocation(location.coords);
+        await moveToLocation(location);
+    };
 
     const activeEvent = {
         id: '1',
@@ -57,33 +97,47 @@ const MapViewScreen = ({ navigation }) => {
                 backgroundColor="transparent"
                 barStyle="dark-content"
             />
-            {/* ---------- Layer 1: Bản đồ (nền giả lập) ---------- */}
+            {/* ---------- Layer 1: Bản đồ tương tác ---------- */}
             <View style={styles.mapBackground}>
-                <Image
-                    source={require('../../../../assets/images/home/mainscreens/mapview/map.png')}
+                <MapView
+                    ref={mapRef}
                     style={styles.mapImageBackground}
-                    resizeMode="cover"
-                />
+                    initialRegion={INITIAL_REGION}
+                    showsUserLocation={Boolean(userLocation)}
+                    showsMyLocationButton={false}
+                    onPress={() => { }}
+                >
+                    <Polyline
+                        coordinates={ROUTE_COORDINATES}
+                        strokeColor="#5669FF"
+                        strokeWidth={6}
+                        lineCap="round"
+                        lineJoin="round"
+                    />
+                    <Polyline
+                        coordinates={ROUTE_COORDINATES}
+                        strokeColor="#FFFFFF"
+                        strokeWidth={2}
+                        lineDashPattern={[1, 14]}
+                        lineCap="round"
+                    />
 
-                {/* Các ghim sự kiện vẫn đè lên ảnh bản đồ */}
+                    {/* Các ghim sự kiện */}
                 {MAP_MARKERS.map((marker) => (
-                    <TouchableOpacity
+                    <Marker
                         key={marker.id}
-                        style={[styles.markerPin, { top: marker.top, left: marker.left }]}
-                        activeOpacity={0.8}
+                        coordinate={{ latitude: marker.latitude, longitude: marker.longitude }}
                         onPress={() => navigation?.navigate?.('EventDetails', { eventData: activeEvent })}
                     >
-                        {/* Khung viền trắng chứa icon */}
                         <View style={styles.markerBadge}>
                             <View style={[styles.innerIconBox, { backgroundColor: marker.bg }]}>
                                 <Ionicons name={marker.icon} size={16} color="#FFFFFF" />
                             </View>
                         </View>
-
-                        {/* Mũi tên chỉ xuống màu trắng */}
                         <View style={styles.markerArrow} />
-                    </TouchableOpacity>
+                    </Marker>
                 ))}
+                </MapView>
             </View>
 
             {/* ---------- Layer 2: Giao diện đè lên bản đồ ---------- */}
@@ -109,7 +163,7 @@ const MapViewScreen = ({ navigation }) => {
                             />
                         </View>
 
-                        <TouchableOpacity style={styles.gpsButton}>
+                        <TouchableOpacity style={styles.gpsButton} onPress={handleMyLocation}>
                             <Ionicons name="locate-outline" size={18} color="#5669FF" />
                         </TouchableOpacity>
                     </View>
@@ -148,8 +202,8 @@ const MapViewScreen = ({ navigation }) => {
 
                 {/* Bottom Section: nút định vị + card sự kiện đang chọn */}
                 <View style={styles.bottomSection} pointerEvents="box-none">
-                    <TouchableOpacity style={styles.myLocationFab}>
-                        <Ionicons name="options-outline" size={20} color="#FFFFFF" />
+                    <TouchableOpacity style={styles.myLocationFab} onPress={handleMyLocation}>
+                        <Ionicons name="locate" size={20} color="#FFFFFF" />
                     </TouchableOpacity>
 
                     <TouchableOpacity

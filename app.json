@@ -13,7 +13,10 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Ứng dụng dùng vị trí của bạn để hiển thị và di chuyển bản đồ đến vị trí hiện tại."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -22,6 +25,14 @@
       },
       "edgeToEdgeEnabled": true
     },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Ứng dụng dùng vị trí của bạn để hiển thị và di chuyển bản đồ đến vị trí hiện tại."
+        }
+      ]
+    ],
     "web": {
       "favicon": "./assets/favicon.png"
     }

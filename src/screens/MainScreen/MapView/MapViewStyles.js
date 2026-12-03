@@ -37,6 +37,7 @@ export default StyleSheet.create({
         backgroundColor: '#FFFFFF',
         padding: 5, // Độ dày của khung màu trắng bao quanh
         borderRadius: 16,
+        alignSelf: 'center',
     },
     innerIconBox: {
         width: 32,
